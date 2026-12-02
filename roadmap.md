@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Build Accelerator Day 9 from its slides: lesson, notes, quiz, assignment and onboarding resources, including VA proposal and contract templates.
 - [x] Extend saved student previews to assignments and resources for Accelerator Days 1 and 2.
 - [x] Add slide-aligned Day 1 and Day 2 resources and fill Day 2's empty teaching content as a draft.
 - [x] Verify previews, downloads and preservation of existing slides, quizzes and publication settings.
