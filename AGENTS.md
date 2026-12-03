@@ -13,6 +13,7 @@
 - Accelerator learning modules live in a private LMS-only course catalog entry, use `module_content`, and are exposed to students only through active-enrollment-filtered reads; lesson video embeds must be provider-allowlisted.
 - Lesson availability (published + release_at passed) is decided in the database by `module_available`; every student read/write path (content RPCs, quiz, progress, hand-ins, files) must check it — why: upcoming lessons must never leak through a side door.
 - Student notes and the instructor saved-notes preview share NotesView and LessonBody — keep formatting identical without exposing drafts to student reads.
+- Notes render HTTPS links through the shared safe text-link parser, and the final Accelerator day uses a dedicated no-video readiness panel — why: job sources must be usable without adding unsafe rich HTML or promising a missing video.
 - Student assignment instructions and downloads share AssignmentView and ModuleDownloads with saved instructor previews — previews never submit work or record student progress.
 - Instructor module saves compare the loaded updated_at in the write and reject stale revisions — an older open editor must not erase imported or newer saved content.
 - Instructor file operations update only the latest draft's file list and are scoped to the selected module; draft removal does not delete saved storage files — asynchronous uploads and unsaved removals must not erase lesson edits or break saved downloads.

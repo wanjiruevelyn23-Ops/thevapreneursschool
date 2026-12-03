@@ -38,6 +38,7 @@ import { AssignmentView } from "@/components/portal/AssignmentView";
 import { ModuleDownloads } from "@/components/portal/ModuleDownloads";
 import { AssignmentSubmit } from "@/components/portal/AssignmentSubmit";
 import { CompletionCard } from "@/components/portal/CompletionCard";
+import { DayTenReadiness } from "@/components/portal/DayTenReadiness";
 
 const TITLE = "Student Portal | The VApreneurs School";
 const DESCRIPTION =
@@ -719,6 +720,8 @@ function ModuleView({
                   );
                 })}
               </div>
+            ) : course.slug === "accelerator" && module.slug === "day-10" ? (
+              <DayTenReadiness />
             ) : course.category === "cohort" ? (
               <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/40 text-center">
                 <PlayCircle className="h-8 w-8 text-muted-foreground" />

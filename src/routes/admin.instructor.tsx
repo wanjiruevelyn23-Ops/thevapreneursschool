@@ -26,6 +26,7 @@ import { BlockEditor } from "@/components/instructor/BlockEditor";
 import { NotesView } from "@/components/portal/NotesView";
 import { AssignmentView } from "@/components/portal/AssignmentView";
 import { ModuleDownloads } from "@/components/portal/ModuleDownloads";
+import { DayTenReadiness } from "@/components/portal/DayTenReadiness";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -473,7 +474,7 @@ function InstructorPage() {
                     <Plus className="h-4 w-4" /> Add another video
                   </Button>
                   {draft.videoUrls.every((u) => !u.trim()) ? (
-                    <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+                    courseSlug === "accelerator" && moduleSlug === "day-10" ? <DayTenReadiness /> : <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
                       No video yet. Upload your video to YouTube (unlisted), Vimeo, Loom or Google
                       Drive and paste the link here. Students see a placeholder until then.
                     </p>

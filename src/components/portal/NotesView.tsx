@@ -1,6 +1,13 @@
 import { FileDown } from "lucide-react";
 import type { LessonBlock, ModuleNotes } from "@/content/types";
 import { Button } from "@/components/ui/button";
+import { noteLinkParts } from "@/lib/note-links";
+
+function NoteText({ text }: { text: string }) {
+  return noteLinkParts(text).map((part, index) => part.href ? (
+    <a key={index} href={part.href} target="_blank" rel="noopener noreferrer" className="break-words text-accent-deep underline underline-offset-4">{part.text}</a>
+  ) : part.text);
+}
 
 export function LessonBody({ blocks }: { blocks: LessonBlock[] }) {
   return (
@@ -26,20 +33,20 @@ export function LessonBody({ blocks }: { blocks: LessonBlock[] }) {
           case "paragraph":
             return (
               <p key={index} className="text-[0.9375rem] leading-relaxed text-foreground/85">
-                {block.text}
+                <NoteText text={block.text} />
               </p>
             );
           case "list":
             return block.ordered ? (
               <ol key={index} className="list-decimal space-y-2 pl-6 text-[0.9375rem] text-foreground/85">
                 {block.items.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}><NoteText text={item} /></li>
                 ))}
               </ol>
             ) : (
               <ul key={index} className="list-disc space-y-2 pl-6 text-[0.9375rem] text-foreground/85">
                 {block.items.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}><NoteText text={item} /></li>
                 ))}
               </ul>
             );
@@ -47,7 +54,7 @@ export function LessonBody({ blocks }: { blocks: LessonBlock[] }) {
             return (
               <div key={index} className="rounded-xl border border-accent/30 bg-mint/70 p-5">
                 <p className="eyebrow text-accent-deep">{block.title}</p>
-                <p className="mt-2 text-sm leading-relaxed text-primary">{block.text}</p>
+                <p className="mt-2 text-sm leading-relaxed text-primary"><NoteText text={block.text} /></p>
               </div>
             );
           case "quote":
@@ -74,7 +81,7 @@ export function LessonBody({ blocks }: { blocks: LessonBlock[] }) {
                       <tr key={rowIndex} className="border-t border-border">
                         {row.map((cell, cellIndex) => (
                           <td key={cellIndex} className="px-4 py-2.5 text-foreground/85">
-                            {cell}
+                             <NoteText text={cell} />
                           </td>
                         ))}
                       </tr>
