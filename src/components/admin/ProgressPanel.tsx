@@ -27,8 +27,8 @@ export function ProgressPanel() {
   const [open, setOpen] = useState<string | null>(null);
   const [courseSlug, setCourseSlug] = useState(LMS_COURSES[0]?.slug ?? "");
   const COURSE = LMS_COURSES.find((c) => c.slug === courseSlug) ?? LMS_COURSES[0]!;
-  const unit = COURSE.category === "cohort" ? "day" : "module";
-  const Unit = unit === "day" ? "Day" : "Module";
+  const unit = COURSE.category === "cohort" ? "day" : COURSE.format === "assessment" ? "stage" : "module";
+  const Unit = unit === "day" ? "Day" : unit === "stage" ? "Stage" : "Module";
   const resend = useServerFn(resendCompletionEmail);
 
   async function load() {

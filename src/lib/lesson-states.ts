@@ -21,7 +21,8 @@ export type LessonState = {
   label: string;
 };
 
-export const lessonUnit = (course: Course) => (course.category === "cohort" ? "day" : "module");
+export const lessonUnit = (course: Course) =>
+  course.category === "cohort" ? "day" : course.format === "assessment" ? "stage" : "module";
 
 export function lessonStates(
   course: Course,
@@ -46,7 +47,9 @@ export function lessonStates(
         : open
           ? "Available"
           : released
-            ? `Locked — finish the previous ${unit}'s quiz and assignment`
+            ? unit === "stage"
+              ? "Locked — answer the previous stage's dilemmas"
+              : `Locked — finish the previous ${unit}'s quiz and assignment`
             : opensAt
               ? `Upcoming · opens ${new Date(opensAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`
               : unit === "day"

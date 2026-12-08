@@ -36,6 +36,7 @@ import { ModuleDownloads } from "@/components/portal/ModuleDownloads";
 import { AssignmentSubmit } from "@/components/portal/AssignmentSubmit";
 import { CompletionCard } from "@/components/portal/CompletionCard";
 import { DayTenReadiness } from "@/components/portal/DayTenReadiness";
+import { ReadinessSummary } from "@/components/portal/ReadinessSummary";
 import { lessonStates, lessonUnit, type Availability } from "@/lib/lesson-states";
 import { courseCover } from "@/content/course-covers";
 
@@ -449,9 +450,12 @@ function CourseView({
         <p className="mt-3 text-xs text-muted-foreground">
           {unit === "day"
             ? "New days open on the programme schedule. You can revisit any released day at any time."
-            : "Modules open as your instructor publishes them. Finish each module's quiz and assignment to unlock the next one."}
+            : unit === "stage"
+              ? "Stages open as your instructor publishes them. Answer each stage's dilemmas to unlock the next one."
+              : "Modules open as your instructor publishes them. Finish each module's quiz and assignment to unlock the next one."}
         </p>
       </div>
+      {course.format === "assessment" ? <ReadinessSummary course={course} rows={rows} /> : null}
 
       <ol className="mt-8 space-y-3">
         {lessons.map(({ module, isCompleted, isUnlocked, isWaitingOnPrevious, label }) => (
@@ -517,7 +521,7 @@ function ModuleView({
   onBack: () => void;
 }) {
   const complete = useCompleteModule(userId);
-  const [tab, setTab] = useState<"lesson" | "slides" | "resources" | "quiz" | "assignment">("lesson");
+  const [tab, setTab] = useState<"lesson" | "questions" | "slides" | "resources" | "quiz" | "assignment">("lesson");
 
   // Record that the student opened this lesson (ignored by the database if not released).
   useEffect(() => {
@@ -537,7 +541,8 @@ function ModuleView({
     : module.videoUrl
       ? [module.videoUrl]
       : [];
-  const unit = course.category === "cohort" ? "Day" : "Module";
+  const isAssessment = course.format === "assessment";
+  const unit = course.category === "cohort" ? "Day" : isAssessment ? "Stage" : "Module";
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [result, setResult] = useState<SubmitResult | null>(null);
   const progressQ = useProgress(userId);
@@ -612,13 +617,23 @@ function ModuleView({
       <p className="mt-2 text-sm text-muted-foreground">{module.summary}</p>
 
       <div className="mt-6 flex flex-wrap gap-1 border-b border-border">
-        {([
-          { key: "lesson" as const, label: "Lesson" },
-          { key: "slides" as const, label: "Slides" },
-          { key: "resources" as const, label: "Resources" },
-          { key: "assignment" as const, label: "Assignment" },
-          { key: "quiz" as const, label: "Quiz" },
-        ]).map((item) => (
+        {(isAssessment
+          ? [
+              { key: "lesson" as const, label: "Stage guide" },
+              { key: "quiz" as const, label: "Dilemmas" },
+              { key: "questions" as const, label: "Likely questions" },
+              ...(module.slides?.length ? [{ key: "slides" as const, label: "Slides" }] : []),
+              { key: "resources" as const, label: "Resources" },
+              ...(module.assignment ? [{ key: "assignment" as const, label: "Assignment" }] : []),
+            ]
+          : [
+              { key: "lesson" as const, label: "Lesson" },
+              { key: "slides" as const, label: "Slides" },
+              { key: "resources" as const, label: "Resources" },
+              { key: "assignment" as const, label: "Assignment" },
+              { key: "quiz" as const, label: "Quiz" },
+            ]
+        ).map((item) => (
           <button
             key={item.key}
             type="button"
@@ -659,9 +674,20 @@ function ModuleView({
         </div>
       ) : null}
 
+      {tab === "questions" ? (
+        module.notes ? (
+          <NotesView notes={module.notes} />
+        ) : (
+          <p className="mt-8 surface-card p-6 text-sm text-muted-foreground">
+            The questions you should be able to answer at this stage, with model answers, will
+            appear here as soon as they're published.
+          </p>
+        )
+      ) : null}
+
       {tab === "lesson" ? (
         <>
-          <div className="mt-8">
+          <div className={isAssessment ? "hidden" : "mt-8"}>
             {videos.length > 0 ? (
               <div className="space-y-6">
                 {videos.map((url, idx) => {
@@ -708,7 +734,7 @@ function ModuleView({
               </div>
             )}
           </div>
-          {module.notes ? (
+          {module.notes && !isAssessment ? (
             <NotesView notes={module.notes} />
 
           ) : (
@@ -718,8 +744,9 @@ function ModuleView({
               ) : (
                 <div className="surface-card p-6">
                   <p className="text-sm text-muted-foreground">
-                    The notes for this module are being written and will appear here as soon as
-                    they're published.
+                    {isAssessment
+                      ? "The guide for this stage is being written and will appear here as soon as it's published."
+                      : "The notes for this module are being written and will appear here as soon as they're published."}
                   </p>
                 </div>
               )}
@@ -729,7 +756,7 @@ function ModuleView({
           <div className="mt-10 flex flex-wrap gap-3 border-t border-border pt-6">
             {module.quiz.length ? (
               <Button variant="brand" size="lg" onClick={() => setTab("quiz")}>
-                Take the quiz
+                {isAssessment ? "Go to the dilemmas" : "Take the quiz"}
               </Button>
             ) : (
               <Button
@@ -769,9 +796,11 @@ function ModuleView({
       {tab === "quiz" ? (
 
         <div className="mt-8 surface-card p-6">
-          <Eyebrow>{unit} {module.number} quiz</Eyebrow>
+          <Eyebrow>{unit} {module.number} {isAssessment ? "dilemmas" : "quiz"}</Eyebrow>
           {module.quiz.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">There's no quiz for this lesson.</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {isAssessment ? "The dilemmas for this stage haven't been published yet." : "There's no quiz for this lesson."}
+            </p>
           ) : (
             <p className="mt-3 text-sm text-muted-foreground">
               {module.quiz.length} questions ·{" "}

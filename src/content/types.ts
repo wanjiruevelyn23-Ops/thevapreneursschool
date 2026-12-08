@@ -103,6 +103,11 @@ export type Course = {
   /** Which waypoint of the route map this course belongs to. */
   waypoint: 1 | 2 | 3;
   category: CourseCategory;
+  /**
+   * "assessment" courses have no video: each stage is a guide, instantly marked
+   * dilemmas and likely questions, with a readiness summary at the end.
+   */
+  format?: "assessment";
   eyebrow: string;
   tagline: string;
   description: string;

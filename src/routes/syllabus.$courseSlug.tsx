@@ -73,7 +73,9 @@ function SyllabusPage() {
           ))}
         </ul>
 
-        <h2 className="mt-14 text-2xl text-primary">Modules</h2>
+        <h2 className="mt-14 text-2xl text-primary">
+          {course.format === "assessment" ? "Stages" : "Modules"}
+        </h2>
         <ol className="mt-6 space-y-3">
           {course.modules.map((module) => (
             <li key={module.slug} className="surface-card flex gap-4 p-5">

@@ -24,3 +24,4 @@
 - Render uploaded pictures through `assetUrl()` in `src/lib/asset-url.ts`, never a bare `.asset.json` `.url` — why: the custom domain is hosted on Vercel, which cannot serve `/__l5e/` asset paths.
 
 - Public Accelerator intake labels, kickoff dates and previous-cohort status come from ACCELERATOR in the course catalog — one source prevents conflicting announcements across pages; public intake updates never change enrolled students or lesson release dates.
+- A course's `format` in the course catalog picks its student and instructor layout (e.g. "assessment": no video, stage guide, dilemmas, likely questions, readiness summary); gating stays in `module_available` for every format — why: layout differences must never become access differences. Readiness levels come from `src/lib/readiness.ts`.

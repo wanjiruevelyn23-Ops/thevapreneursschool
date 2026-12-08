@@ -21,3 +21,5 @@
 - [ ] Configure a verified sender domain, then verify progress, completion email and feedback end to end.
 
 - [x] Update public Accelerator announcements: Cohort 1 completed; Cohort 2 starts Wednesday, December 16, 2026.
+
+- [x] Rebuild Dilemma Assessment by VA-journey stage: no video, instantly marked dilemmas with reasoning, likely-questions section per stage. Readiness summary at the end showing strong and weak stages.

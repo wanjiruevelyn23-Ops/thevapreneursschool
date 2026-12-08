@@ -343,7 +343,7 @@ function InstructorPage() {
           </div>
 
           <Eyebrow className="mt-6">
-            {course?.title} · {course?.category === "cohort" ? "Day" : "Module"} {builtIn?.number}
+            {course?.title} · {course?.category === "cohort" ? "Day" : course?.format === "assessment" ? "Stage" : "Module"} {builtIn?.number}
           </Eyebrow>
           <h1 className="mt-3 text-3xl text-primary">{draft?.title || builtIn?.title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -395,15 +395,30 @@ function InstructorPage() {
                 </div>
               </div>
 
-              <Tabs defaultValue="video" className="mt-8">
+              <Tabs
+                key={course?.format ?? "standard"}
+                defaultValue={course?.format === "assessment" ? "lesson" : "video"}
+                className="mt-8"
+              >
                 <TabsList className="h-auto flex-wrap">
-                  <TabsTrigger value="video">Video</TabsTrigger>
-                  <TabsTrigger value="slides">Slides</TabsTrigger>
-                  <TabsTrigger value="notes">Notes</TabsTrigger>
-                  <TabsTrigger value="lesson">Lesson</TabsTrigger>
-                  <TabsTrigger value="quiz">Quiz</TabsTrigger>
-                  <TabsTrigger value="assignment">Assignment</TabsTrigger>
-                  <TabsTrigger value="files">Resources</TabsTrigger>
+                  {course?.format === "assessment" ? (
+                    <>
+                      <TabsTrigger value="lesson">Stage guide</TabsTrigger>
+                      <TabsTrigger value="quiz">Dilemmas</TabsTrigger>
+                      <TabsTrigger value="notes">Likely questions</TabsTrigger>
+                      <TabsTrigger value="files">Resources</TabsTrigger>
+                    </>
+                  ) : (
+                    <>
+                      <TabsTrigger value="video">Video</TabsTrigger>
+                      <TabsTrigger value="slides">Slides</TabsTrigger>
+                      <TabsTrigger value="notes">Notes</TabsTrigger>
+                      <TabsTrigger value="lesson">Lesson</TabsTrigger>
+                      <TabsTrigger value="quiz">Quiz</TabsTrigger>
+                      <TabsTrigger value="assignment">Assignment</TabsTrigger>
+                      <TabsTrigger value="files">Resources</TabsTrigger>
+                    </>
+                  )}
 
                 </TabsList>
 
