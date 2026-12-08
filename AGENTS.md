@@ -21,3 +21,4 @@
 - Course completion is recorded by a database trigger on module_progress; completion emails are claimed atomically on course_completions before sending — why: retries must never email a student twice.
 - Every course uses the same lesson structure and gating as the Accelerator: `module_available` has no per-course exception and built-in placeholder modules are never openable — why: students must not complete lessons the instructor has not published. Lesson open/locked labels come from `src/lib/lesson-states.ts`.
 - Course illustrations are mapped by course slug in `src/content/course-covers.ts` — one place to swap a cover.
+- Render uploaded pictures through `assetUrl()` in `src/lib/asset-url.ts`, never a bare `.asset.json` `.url` — why: the custom domain is hosted on Vercel, which cannot serve `/__l5e/` asset paths.

@@ -7,16 +7,17 @@ import imposter from "@/assets/course-imposter-syndrome.webp.asset.json";
 import dilemma from "@/assets/course-dilemma-assessment.webp.asset.json";
 import finance from "@/assets/course-finance-management.webp.asset.json";
 import learningPath from "@/assets/learning-path.webp.asset.json";
+import { assetUrl } from "@/lib/asset-url";
 
 const COVERS: Record<string, string> = {
-  "social-media-management": socialMedia.url,
-  "admin-virtual-assistance": adminVa.url,
-  "project-management": projectManagement.url,
-  "ai-and-automation": aiAutomation.url,
-  "imposter-syndrome": imposter.url,
-  "dilemma-assessment": dilemma.url,
-  "finance-management": finance.url,
-  accelerator: learningPath.url,
+  "social-media-management": assetUrl(socialMedia),
+  "admin-virtual-assistance": assetUrl(adminVa),
+  "project-management": assetUrl(projectManagement),
+  "ai-and-automation": assetUrl(aiAutomation),
+  "imposter-syndrome": assetUrl(imposter),
+  "dilemma-assessment": assetUrl(dilemma),
+  "finance-management": assetUrl(finance),
+  accelerator: assetUrl(learningPath),
 };
 
 export const courseCover = (slug: string): string | undefined => COVERS[slug];

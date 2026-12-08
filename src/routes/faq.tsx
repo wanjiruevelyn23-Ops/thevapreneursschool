@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/brand/Section";
 import { ACCELERATOR } from "@/content/courses";
 import certificateArt from "@/assets/certificate-faq.webp.asset.json";
+import { assetUrl } from "@/lib/asset-url";
 
 const TITLE = "FAQs — Courses, Accelerator & Certificates | The VApreneurs School";
 const DESCRIPTION =
@@ -124,7 +125,7 @@ function FaqPage() {
             </p>
           </div>
           <img
-            src={certificateArt.url}
+            src={assetUrl(certificateArt)}
             alt="Illustration of a certificate, a graduation cap and question bubbles"
             width={1536}
             height={1024}

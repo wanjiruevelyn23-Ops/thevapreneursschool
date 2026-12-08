@@ -1,11 +1,12 @@
 import { Check } from "lucide-react";
 import learningPath from "@/assets/learning-path.webp.asset.json";
+import { assetUrl } from "@/lib/asset-url";
 
 export function DayTenReadiness() {
   return (
     <section className="border-y border-border py-6">
       <div className="grid items-center gap-6 md:grid-cols-2">
-        <img src={learningPath.url} alt="An illustrated virtual assistant learning journey" className="mx-auto aspect-[4/3] w-full max-w-sm object-contain" />
+        <img src={assetUrl(learningPath)} alt="An illustrated virtual assistant learning journey" className="mx-auto aspect-[4/3] w-full max-w-sm object-contain" />
         <div className="min-w-0">
           <p className="eyebrow text-accent-deep">Your final Accelerator day</p>
           <h2 className="mt-2 text-2xl text-primary">Congratulations on making it to Day 10!</h2>

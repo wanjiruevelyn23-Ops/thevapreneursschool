@@ -4,6 +4,7 @@ import { SectionHeading, Eyebrow } from "@/components/brand/Section";
 import { CourseCard } from "@/components/brand/CourseCard";
 import { SKILL_TRACKS, TOOLKIT_COURSES } from "@/content/courses";
 import vaAtWork from "@/assets/va-at-work.webp.asset.json";
+import { assetUrl } from "@/lib/asset-url";
 
 const TITLE = "Courses — Skill Tracks & Sustain Toolkit | The VApreneurs School";
 const DESCRIPTION =
@@ -38,7 +39,7 @@ function CoursesPage() {
           </p>
           </div>
           <img
-            src={vaAtWork.url}
+            src={assetUrl(vaAtWork)}
             alt="Illustration of a virtual assistant working on a laptop"
             width={1536}
             height={1024}

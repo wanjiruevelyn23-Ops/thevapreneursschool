@@ -7,6 +7,7 @@ import { SectionHeading, Eyebrow } from "@/components/brand/Section";
 import { CourseCard } from "@/components/brand/CourseCard";
 import { SKILL_TRACKS, TOOLKIT_COURSES, ACCELERATOR } from "@/content/courses";
 import learningPath from "@/assets/learning-path.webp.asset.json";
+import { assetUrl } from "@/lib/asset-url";
 
 const TITLE = "The VApreneurs School — Map Your Skills, Scale Your Business";
 const DESCRIPTION =
@@ -97,7 +98,7 @@ function Index() {
             intro="Every part of the school sits on one of three waypoints. Start where you are, and follow the line."
           />
           <img
-            src={learningPath.url}
+            src={assetUrl(learningPath)}
             alt="Illustration of a path with waypoints climbing a hill to a flag"
             width={1536}
             height={1024}
