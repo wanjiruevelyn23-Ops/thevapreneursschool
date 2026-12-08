@@ -78,6 +78,13 @@
       "when": 1795702569094,
       "tag": "0010_accelerator_completion_and_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796724728484,
+      "tag": "0011_module_available_all_courses",
+      "breakpoints": true
     }
   ]
 }

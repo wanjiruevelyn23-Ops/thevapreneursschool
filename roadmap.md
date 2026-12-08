@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Give every course the Accelerator lesson structure (video, slides, notes, lesson, quiz, assignment, resources, progress), with course illustrations and per-course instructor progress.
+
 - [x] Draft Day 10 from uploaded job-readiness slides, with final-day notes, quiz, assignment, job links, no-video illustration/checklist and downloadable application resources.
 
 - [x] Build Accelerator Day 9 from its slides: lesson, notes, quiz, assignment and onboarding resources, including VA proposal and contract templates.

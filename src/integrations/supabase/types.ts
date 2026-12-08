@@ -27,6 +27,7 @@ export type Database = {
           phone: string | null
           track: string | null
         }
+        ComputedFields: never
         Insert: {
           course_slug?: string | null
           course_title?: string | null
@@ -70,6 +71,7 @@ export type Database = {
           submitted_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_slug: string
           feedback?: string | null
@@ -121,6 +123,7 @@ export type Database = {
           name: string
           topic: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -148,6 +151,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           course_slug: string
@@ -185,6 +189,7 @@ export type Database = {
           rating: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comments?: string | null
           course_slug: string
@@ -222,6 +227,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_slug: string
           created_at?: string
@@ -259,6 +265,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           access_status?: string
           application_id?: string | null
@@ -304,43 +311,44 @@ export type Database = {
           created_at: string
           duration: string | null
           id: string
-          lesson: Json
+          lesson: NonNullable<Json>
           module_slug: string
           notes: Json | null
           published: boolean
-          quiz: Json
+          quiz: NonNullable<Json>
           quiz_feedback: string
           release_at: string | null
-          resources: Json
-          slides: Json
+          resources: NonNullable<Json>
+          slides: NonNullable<Json>
           summary: string | null
           title: string | null
           updated_at: string
           updated_by: string | null
           video_url: string | null
-          video_urls: Json
+          video_urls: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           assignment?: Json | null
           course_slug: string
           created_at?: string
           duration?: string | null
           id?: string
-          lesson?: Json
+          lesson?: NonNullable<Json>
           module_slug: string
           notes?: Json | null
           published?: boolean
-          quiz?: Json
+          quiz?: NonNullable<Json>
           quiz_feedback?: string
           release_at?: string | null
-          resources?: Json
-          slides?: Json
+          resources?: NonNullable<Json>
+          slides?: NonNullable<Json>
           summary?: string | null
           title?: string | null
           updated_at?: string
           updated_by?: string | null
           video_url?: string | null
-          video_urls?: Json
+          video_urls?: NonNullable<Json>
         }
         Update: {
           assignment?: Json | null
@@ -348,21 +356,21 @@ export type Database = {
           created_at?: string
           duration?: string | null
           id?: string
-          lesson?: Json
+          lesson?: NonNullable<Json>
           module_slug?: string
           notes?: Json | null
           published?: boolean
-          quiz?: Json
+          quiz?: NonNullable<Json>
           quiz_feedback?: string
           release_at?: string | null
-          resources?: Json
-          slides?: Json
+          resources?: NonNullable<Json>
+          slides?: NonNullable<Json>
           summary?: string | null
           title?: string | null
           updated_at?: string
           updated_by?: string | null
           video_url?: string | null
-          video_urls?: Json
+          video_urls?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -379,6 +387,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           completed_at?: string | null
@@ -417,6 +426,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_status?: string
           approved_at?: string | null
@@ -443,7 +453,7 @@ export type Database = {
       }
       quiz_attempts: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           course_slug: string
           created_at: string
           id: string
@@ -452,8 +462,9 @@ export type Database = {
           total: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          answers?: Json
+          answers?: NonNullable<Json>
           course_slug: string
           created_at?: string
           id?: string
@@ -463,7 +474,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           course_slug?: string
           created_at?: string
           id?: string
@@ -489,6 +500,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -509,7 +521,7 @@ export type Database = {
     }
     Functions: {
       admin_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           account_status: string
           created_at: string
@@ -545,9 +557,9 @@ export type Database = {
         Args: { _course_slug: string; _module_slug: string }
         Returns: boolean
       }
-      my_access: { Args: never; Returns: Json }
+      my_access: { Args: Record<PropertyKey, never>; Returns: Json }
       my_submissions: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           course_slug: string
           feedback: string
@@ -561,7 +573,7 @@ export type Database = {
         }[]
       }
       student_modules: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           assignment: Json
           course_slug: string
@@ -576,7 +588,7 @@ export type Database = {
         }[]
       }
       student_modules_v2: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           assignment: Json
           course_slug: string
@@ -595,7 +607,7 @@ export type Database = {
         }[]
       }
       student_modules_v3: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           assignment: Json
           course_slug: string
@@ -615,7 +627,7 @@ export type Database = {
         }[]
       }
       student_modules_with_video: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           assignment: Json
           course_slug: string
@@ -631,7 +643,7 @@ export type Database = {
         }[]
       }
       student_schedule: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           course_slug: string
           module_slug: string

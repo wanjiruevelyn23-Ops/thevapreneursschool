@@ -2,13 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { ACCELERATOR_LMS_COURSE } from "@/content/courses";
+import { LMS_COURSES } from "@/content/courses";
 import { resendCompletionEmail } from "@/lib/completion.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 
-const COURSE = ACCELERATOR_LMS_COURSE;
 type Filter = "all" | "progress" | "completed" | "review" | "none";
 
 type Data = {
@@ -20,12 +19,16 @@ type Data = {
   feedback: Set<string>;
 };
 
-/** Admin-only view of every active Accelerator student's ten-day progress. */
+/** Admin-only view of every active student's progress, one course at a time. */
 export function ProgressPanel() {
   const [data, setData] = useState<Data | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const [courseSlug, setCourseSlug] = useState(LMS_COURSES[0]?.slug ?? "");
+  const COURSE = LMS_COURSES.find((c) => c.slug === courseSlug) ?? LMS_COURSES[0]!;
+  const unit = COURSE.category === "cohort" ? "day" : "module";
+  const Unit = unit === "day" ? "Day" : "Module";
   const resend = useServerFn(resendCompletionEmail);
 
   async function load() {
@@ -47,8 +50,10 @@ export function ProgressPanel() {
       completions: c.data ?? [], feedback: new Set((f.data ?? []).map((x) => x.user_id)),
     });
   }
-  useEffect(() => { void load(); }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { setData(null); setOpen(null); void load(); }, [courseSlug]);
 
+  const total = COURSE.modules.length;
   const rows = useMemo(() => {
     if (!data) return [];
     return data.students.map((st) => {
@@ -57,22 +62,31 @@ export function ProgressPanel() {
       const last = prog.map((r) => r.last_accessed).filter(Boolean).sort().at(-1) ?? null;
       const toReview = data.subs.filter((r) => r.user_id === st.id && r.status === "submitted").length;
       const completion = data.completions.find((c) => c.user_id === st.id);
-      const status: Filter = completion ? "completed" : prog.length === 0 ? "none" : "progress";
+      const status: Filter = completion || (total > 0 && done >= total) ? "completed" : prog.length === 0 ? "none" : "progress";
       return { st, prog, done, last, toReview, completion, status };
     });
-  }, [data]);
+  }, [data, total]);
 
   const term = search.trim().toLowerCase();
   const shown = rows.filter((r) =>
     (filter === "all" || (filter === "review" ? r.toReview > 0 : r.status === filter)) &&
     (!term || `${r.st.full_name ?? ""} ${r.st.email ?? ""}`.toLowerCase().includes(term)));
 
-  const total = COURSE.modules.length;
   const FILTERS: [Filter, string][] = [["all", "All"], ["progress", "In progress"], ["completed", "Completed"], ["review", "Needs assignment review"], ["none", "Not started"]];
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">{COURSE.title} · students with an active place</p>
+      <label className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        Course
+        <select
+          className="rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
+          value={courseSlug}
+          onChange={(e) => setCourseSlug(e.target.value)}
+        >
+          {LMS_COURSES.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
+        </select>
+        <span>· students with an active place</span>
+      </label>
       <div className="flex flex-wrap items-center gap-2">
         {FILTERS.map(([k, label]) => (
           <Button key={k} size="sm" variant={filter === k ? "brand" : "outline"} onClick={() => setFilter(k)}>
@@ -83,7 +97,7 @@ export function ProgressPanel() {
       </div>
       {!data ? <p className="text-sm text-muted-foreground">Loading…</p> : shown.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
-          No students here. Students appear once their Accelerator place is set to Active on the Enrolments tab.
+          No students here. Students appear once their place on this course is set to Active on the Enrolments tab.
         </p>
       ) : shown.map((r) => (
         <article key={r.st.id} className="rounded-xl border border-border bg-card p-5">
@@ -98,7 +112,7 @@ export function ProgressPanel() {
             </div>
             <div className="min-w-40 text-right">
               <p className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-accent-deep">
-                {r.done}/{total} days · {Math.round((r.done / total) * 100)}%
+                {r.done}/{total} {unit}s · {Math.round((r.done / total) * 100)}%
               </p>
               <Progress value={(r.done / total) * 100} className="mt-2 h-2" />
               {r.completion ? (
@@ -112,7 +126,7 @@ export function ProgressPanel() {
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => setOpen(open === r.st.id ? null : r.st.id)}>
-              {open === r.st.id ? "Hide days" : "View all 10 days"}
+              {open === r.st.id ? `Hide ${unit}s` : `View all ${total} ${unit}s`}
             </Button>
             {r.completion ? (
               <Button size="sm" variant="outline" onClick={async () => {
@@ -126,7 +140,7 @@ export function ProgressPanel() {
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr className="text-left text-xs text-muted-foreground">
-                  <th className="py-1 pr-3">Day</th><th className="pr-3">Quiz</th><th className="pr-3">Attempts</th><th className="pr-3">Assignment</th><th>Status</th>
+                  <th className="py-1 pr-3">{Unit}</th><th className="pr-3">Quiz</th><th className="pr-3">Attempts</th><th className="pr-3">Assignment</th><th>Status</th>
                 </tr></thead>
                 <tbody>
                   {COURSE.modules.map((m) => {
@@ -135,7 +149,7 @@ export function ProgressPanel() {
                     const sub = data.subs.find((s) => s.user_id === r.st.id && s.module_slug === m.slug);
                     return (
                       <tr key={m.slug} className="border-t border-border">
-                        <td className="py-2 pr-3">{/^day\s+\d+/i.test(m.title) ? m.title : `Day ${m.number}: ${m.title}`}</td>
+                        <td className="py-2 pr-3">{/^day\s+\d+/i.test(m.title) ? m.title : `${Unit} ${m.number}: ${m.title}`}</td>
                         <td className="pr-3">{p?.total ? `${Math.round(((p.score ?? 0) / p.total) * 100)}% (${p.score}/${p.total})` : "—"}</td>
                         <td className="pr-3">{att || "—"}</td>
                         <td className="pr-3">{sub ? (sub.status === "reviewed" ? "Reviewed" : "Submitted") : "—"}</td>

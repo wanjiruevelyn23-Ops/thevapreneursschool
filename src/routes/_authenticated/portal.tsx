@@ -22,10 +22,7 @@ import {
   courseState,
   type SubmitResult,
 } from "@/lib/lms";
-import {
-  useStudentCourses,
-  overrideKey,
-} from "@/lib/content-overrides";
+import { useStudentCourses } from "@/lib/content-overrides";
 import { safeVideoLink, videoEmbedUrl } from "@/lib/video";
 import type { Course, CourseModule } from "@/content/types";
 import { Button } from "@/components/ui/button";
@@ -39,6 +36,8 @@ import { ModuleDownloads } from "@/components/portal/ModuleDownloads";
 import { AssignmentSubmit } from "@/components/portal/AssignmentSubmit";
 import { CompletionCard } from "@/components/portal/CompletionCard";
 import { DayTenReadiness } from "@/components/portal/DayTenReadiness";
+import { lessonStates, lessonUnit, type Availability } from "@/lib/lesson-states";
+import { courseCover } from "@/content/course-covers";
 
 const TITLE = "Student Portal | The VApreneurs School";
 const DESCRIPTION =
@@ -67,11 +66,6 @@ const NAV: { key: NavKey; label: string; icon: typeof BookOpen }[] = [
   { key: "settings", label: "Settings", icon: SettingsIcon },
 ];
 
-/** Per-course lesson availability, as decided by the database. */
-export type Availability = {
-  released: Set<string>;
-  upcoming: Map<string, string>;
-};
 
 function PortalPage() {
   const { user, loading } = useAuth();
@@ -285,49 +279,6 @@ function LockedCard({
   );
 }
 
-/** Release-gated courses open lessons on the instructor's schedule, not one-by-one. */
-const isScheduled = (course: Course) => course.category === "cohort";
-
-type LessonState = {
-  module: CourseModule;
-  isCompleted: boolean;
-  isUnlocked: boolean;
-  label: string;
-};
-
-function lessonStates(course: Course, rows: Rows, availability: Availability): LessonState[] {
-  const state = courseState(course, rows);
-  return state.modules.map(({ module, index, isCompleted, isUnlocked, isCurrent }) => {
-    const key = overrideKey(course.slug, module.slug);
-    if (!isScheduled(course)) {
-      return {
-        module,
-        isCompleted,
-        isUnlocked,
-        label: isCompleted ? "Completed" : isCurrent ? "Current module" : "Locked — finish the previous module",
-      };
-    }
-    const released = availability.released.has(key);
-    const prevDone = index === 0 || Boolean(state.modules[index - 1]?.isCompleted);
-    const open = released && prevDone;
-    const opensAt = availability.upcoming.get(key);
-    return {
-      module,
-      isCompleted,
-      isUnlocked: open,
-      label: isCompleted
-        ? "Completed"
-        : open
-          ? "Available"
-          : released
-            ? "Locked — finish the previous day's quiz and assignment"
-            : opensAt
-            ? `Upcoming · opens ${new Date(opensAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`
-            : "Upcoming",
-    };
-  });
-}
-
 function MyCourses({
   courses,
   waiting,
@@ -376,8 +327,22 @@ function MyCourses({
               onClick={() => onOpen(course.slug)}
               className="surface-card block w-full p-5 text-left transition-colors hover:border-accent/60"
             >
-              <p className="eyebrow text-accent-deep">{course.eyebrow}</p>
-              <h2 className="mt-2 font-display text-lg font-semibold text-primary">{course.title}</h2>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+                <div className="min-w-0">
+                  <p className="eyebrow text-accent-deep">{course.eyebrow}</p>
+                  <h2 className="mt-2 font-display text-lg font-semibold text-primary">{course.title}</h2>
+                </div>
+                {courseCover(course.slug) ? (
+                  <img
+                    src={courseCover(course.slug)}
+                    alt=""
+                    width={1536}
+                    height={1024}
+                    loading="lazy"
+                    className="h-16 w-24 shrink-0 rounded-lg border border-border object-cover"
+                  />
+                ) : null}
+              </div>
               <div className="mt-4 flex items-center gap-3">
                 <Progress value={state.percent} className="h-2 flex-1" />
                 <span className="font-mono text-[0.6875rem] text-muted-foreground">
@@ -450,15 +415,29 @@ function CourseView({
 }) {
   const state = courseState(course, rows);
   const lessons = lessonStates(course, rows, availability);
-  const unit = isScheduled(course) ? "day" : "module";
+  const unit = lessonUnit(course);
+  const cover = courseCover(course.slug);
   return (
     <div>
       <button onClick={onBack} className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-accent-deep">
         <ArrowLeft className="h-4 w-4" /> My courses
       </button>
-      <Eyebrow>{course.eyebrow}</Eyebrow>
-      <h1 className="mt-3 text-3xl text-primary">{course.title}</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{course.description}</p>
+      <div className="grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_13rem]">
+        <div className="min-w-0">
+          <Eyebrow>{course.eyebrow}</Eyebrow>
+          <h1 className="mt-3 text-3xl text-primary">{course.title}</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{course.description}</p>
+        </div>
+        {cover ? (
+          <img
+            src={cover}
+            alt=""
+            width={1536}
+            height={1024}
+            className="hidden aspect-[3/2] w-full rounded-xl border border-border object-cover sm:block"
+          />
+        ) : null}
+      </div>
       <div className="mt-5 surface-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="eyebrow text-accent-deep">Your progress</p>
@@ -467,15 +446,15 @@ function CourseView({
           </span>
         </div>
         <Progress value={state.percent} className="mt-3 h-2" />
-        {isScheduled(course) ? (
-          <p className="mt-3 text-xs text-muted-foreground">
-            New days open on the programme schedule. You can revisit any released day at any time.
-          </p>
-        ) : null}
+        <p className="mt-3 text-xs text-muted-foreground">
+          {unit === "day"
+            ? "New days open on the programme schedule. You can revisit any released day at any time."
+            : "Modules open as your instructor publishes them. Finish each module's quiz and assignment to unlock the next one."}
+        </p>
       </div>
 
       <ol className="mt-8 space-y-3">
-        {lessons.map(({ module, isCompleted, isUnlocked, label }) => (
+        {lessons.map(({ module, isCompleted, isUnlocked, isWaitingOnPrevious, label }) => (
           <li key={module.slug}>
             <button
               type="button"
@@ -510,10 +489,10 @@ function CourseView({
                 </span>
               </span>
               {!isUnlocked ? (
-                isScheduled(course) ? (
-                  <CalendarClock className="mt-1 h-4 w-4 text-muted-foreground" />
-                ) : (
+                isWaitingOnPrevious ? (
                   <Lock className="mt-1 h-4 w-4 text-muted-foreground" />
+                ) : (
+                  <CalendarClock className="mt-1 h-4 w-4 text-muted-foreground" />
                 )
               ) : null}
             </button>
@@ -722,12 +701,12 @@ function ModuleView({
               </div>
             ) : course.slug === "accelerator" && module.slug === "day-10" ? (
               <DayTenReadiness />
-            ) : course.category === "cohort" ? (
+            ) : (
               <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/40 text-center">
                 <PlayCircle className="h-8 w-8 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">The video for this day will appear here.</p>
+                <p className="text-sm text-muted-foreground">The video for this {unit.toLowerCase()} will appear here.</p>
               </div>
-            ) : null}
+            )}
           </div>
           {module.notes ? (
             <NotesView notes={module.notes} />
@@ -740,8 +719,7 @@ function ModuleView({
                 <div className="surface-card p-6">
                   <p className="text-sm text-muted-foreground">
                     The notes for this module are being written and will appear here as soon as
-                    they're published. You can still mark it complete to continue testing the
-                    route.
+                    they're published.
                   </p>
                 </div>
               )}

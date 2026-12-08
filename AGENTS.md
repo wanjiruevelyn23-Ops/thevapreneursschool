@@ -19,3 +19,5 @@
 - Instructor file operations update only the latest draft's file list and are scoped to the selected module; draft removal does not delete saved storage files — asynchronous uploads and unsaved removals must not erase lesson edits or break saved downloads.
 - Stored lesson, quiz and file arrays are authoritative even when empty — intentionally removed content must not reappear from built-in defaults.
 - Course completion is recorded by a database trigger on module_progress; completion emails are claimed atomically on course_completions before sending — why: retries must never email a student twice.
+- Every course uses the same lesson structure and gating as the Accelerator: `module_available` has no per-course exception and built-in placeholder modules are never openable — why: students must not complete lessons the instructor has not published. Lesson open/locked labels come from `src/lib/lesson-states.ts`.
+- Course illustrations are mapped by course slug in `src/content/course-covers.ts` — one place to swap a cover.

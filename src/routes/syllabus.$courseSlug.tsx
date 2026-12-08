@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Lock, FileText } from "lucide-react";
 import { getCourse } from "@/content/courses";
 import type { Course } from "@/content/types";
+import { courseCover } from "@/content/course-covers";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/brand/Section";
 
@@ -33,16 +34,29 @@ export const Route = createFileRoute("/syllabus/$courseSlug")({
 
 function SyllabusPage() {
   const { course } = Route.useLoaderData() as { course: Course };
+  const cover = courseCover(course.slug);
 
   return (
     <>
       <header className="bg-gradient-navy text-primary-foreground">
-        <div className="mx-auto max-w-4xl px-5 py-14">
-          <Eyebrow className="text-accent">
-            Waypoint {course.waypoint} · {course.eyebrow}
-          </Eyebrow>
-          <h1 className="mt-4 text-4xl leading-tight sm:text-5xl">{course.title}</h1>
-          <p className="mt-5 max-w-2xl text-primary-foreground/75">{course.description}</p>
+        <div className="mx-auto grid max-w-4xl items-center gap-8 px-5 py-14 md:grid-cols-[minmax(0,1fr)_16rem]">
+          <div className="min-w-0">
+            <Eyebrow className="text-accent">
+              Waypoint {course.waypoint} · {course.eyebrow}
+            </Eyebrow>
+            <h1 className="mt-4 text-4xl leading-tight sm:text-5xl">{course.title}</h1>
+            <p className="mt-5 max-w-2xl text-primary-foreground/75">{course.description}</p>
+          </div>
+          {cover ? (
+            <img
+              src={cover}
+              alt=""
+              width={1536}
+              height={1024}
+              fetchPriority="high"
+              className="hidden aspect-[3/2] w-full rounded-xl object-cover md:block"
+            />
+          ) : null}
         </div>
       </header>
 
