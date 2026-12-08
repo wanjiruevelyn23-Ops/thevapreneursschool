@@ -20,6 +20,8 @@ export const Route = createFileRoute("/")({
     { name: "description", content: DESCRIPTION },
     { property: "og:title", content: TITLE },
     { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
   ],
   links: [
     {
@@ -59,7 +61,7 @@ function Index() {
                 </Link>
               </Button>
               <Button asChild variant="onNavy" size="lg">
-                <Link to="/accelerator">See Cohort 1</Link>
+                <Link to="/accelerator">See {ACCELERATOR.cohort}</Link>
               </Button>
             </div>
 
@@ -72,13 +74,17 @@ function Index() {
           </div>
 
           <div className="rounded-2xl border border-primary-foreground/15 bg-primary-foreground/5 p-7">
-            <p className="eyebrow text-accent">Now enrolling</p>
+            <p className="eyebrow text-accent">Now enrolling · {ACCELERATOR.cohort}</p>
             <p className="mt-3 font-display text-2xl leading-snug text-primary-foreground">
-              Accelerator Cohort 1
+              Accelerator {ACCELERATOR.cohort}
             </p>
             <p className="mt-2 text-sm text-primary-foreground/70">
-              10 days, live + community, limited seats. Prerequisite: any one skill
+              Starts {ACCELERATOR.startDate}. 10 days, live + community, limited seats. Prerequisite: any one skill
               track.
+            </p>
+            <p className="mt-4 flex items-center gap-2 text-sm text-primary-foreground/75">
+              <Check className="h-4 w-4 shrink-0 text-accent" />
+              {ACCELERATOR.previousCohort.name} has completed its run.
             </p>
             <div className="mt-6 grid gap-3 border-t border-primary-foreground/15 pt-5 text-sm text-primary-foreground/75">
               <p>10 pillars: branding, positioning, client acquisition, pricing and more</p>
@@ -145,7 +151,7 @@ function Index() {
                 </Button>
                 <Button asChild variant="brand">
                   <Link to="/apply" search={{ course: "accelerator", track: "coaching" }}>
-                    Apply to Cohort 1
+                    Apply to {ACCELERATOR.cohort}
                   </Link>
                 </Button>
               </div>
@@ -183,9 +189,9 @@ function Index() {
       <section className="bg-gradient-navy py-16 text-primary-foreground">
         <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
-            <Eyebrow className="text-accent">Cohort 1 · 10 days · live + community</Eyebrow>
+            <Eyebrow className="text-accent">{ACCELERATOR.cohort} · 10 days · live + community</Eyebrow>
             <h2 className="mt-4 text-3xl sm:text-4xl">
-              Seats for Cohort 1 are limited.
+              Seats for {ACCELERATOR.cohort} are limited.
             </h2>
             <p className="mt-3 text-primary-foreground/75">
               Finish a skill track, then join the cohort that turns it into paid work.
@@ -202,7 +208,7 @@ function Index() {
           </div>
           <Button asChild variant="brand" size="lg">
             <Link to="/apply" search={{ course: "accelerator", track: "coaching" }}>
-              Apply to Cohort 1 <ArrowRight className="h-4 w-4" />
+              Apply to {ACCELERATOR.cohort} <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
         </div>

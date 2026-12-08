@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { SectionHeading, Eyebrow } from "@/components/brand/Section";
 import { CourseCard } from "@/components/brand/CourseCard";
-import { SKILL_TRACKS, TOOLKIT_COURSES } from "@/content/courses";
+import { SKILL_TRACKS, TOOLKIT_COURSES, ACCELERATOR } from "@/content/courses";
 import vaAtWork from "@/assets/va-at-work.webp.asset.json";
 import { assetUrl } from "@/lib/asset-url";
 
@@ -17,6 +17,8 @@ export const Route = createFileRoute("/courses")({
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: CoursesPage,
@@ -104,10 +106,10 @@ function CoursesPage() {
           <div>
             <Eyebrow>Waypoint 2 · Position yourself</Eyebrow>
             <h2 className="mt-3 text-2xl text-primary">
-              Finished a track? Cohort 1 is next.
+              Finished a track? {ACCELERATOR.cohort} is next.
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              10 days, live sessions plus community. Prerequisite: any one skill track.
+              Starts {ACCELERATOR.startDate}. 10 days, live sessions plus community. Prerequisite: any one skill track.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

@@ -327,14 +327,16 @@ export function isCourseAvailable(
 export const ACCELERATOR = {
   slug: "accelerator",
   title: "The VApreneurs Accelerator",
-  cohort: "Cohort 1",
+  cohort: "Cohort 2",
+  previousCohort: { name: "Cohort 1", status: "completed" },
+  startDateISO: "2026-12-16",
   length: "10 days",
   format: "Live sessions + private community",
   prerequisite: "Completion of any one skill track",
   seats: "Limited seats",
   originalPrice: "Ksh 4,500",
   price: "Ksh 3,999",
-  startDate: "November 23rd",
+  startDate: "Wednesday, December 16, 2026",
   pillars: [
     {
       number: 1,

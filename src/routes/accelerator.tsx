@@ -15,6 +15,8 @@ export const Route = createFileRoute("/accelerator")({
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AcceleratorPage,
@@ -24,7 +26,7 @@ const DETAILS = [
   { icon: CalendarDays, label: "Length", value: "10 days" },
   { icon: Users, label: "Format", value: "Live sessions + private community" },
   { icon: Lock, label: "Prerequisite", value: "Any 1 completed skill track" },
-  { icon: Sparkles, label: "Intake", value: "Cohort 1 · limited seats" },
+  { icon: Sparkles, label: "Intake", value: `${ACCELERATOR.cohort} · limited seats` },
 ];
 
 function AcceleratorPage() {
@@ -42,6 +44,11 @@ function AcceleratorPage() {
             built to install exactly that — with a cohort moving beside you.
           </p>
 
+          <p className="mt-5 flex items-center gap-2 text-sm text-primary-foreground/75">
+            <Check className="h-4 w-4 shrink-0 text-accent" />
+            {ACCELERATOR.previousCohort.name} has completed its run. Now enrolling for {ACCELERATOR.cohort}.
+          </p>
+
           {/* 💰 HEADER DISCOUNTED PRICING & DATE MATRIX */}
           <div className="mt-6 mb-2 p-4 bg-white/10 rounded-xl border border-white/20 inline-flex flex-wrap items-center gap-4 backdrop-blur-sm">
             <div className="flex flex-col">
@@ -55,7 +62,7 @@ function AcceleratorPage() {
             <div className="flex flex-col">
               <span className="text-[10px] font-bold uppercase tracking-wider text-accent">Next Kick-off</span>
               <span className="text-lg font-bold text-white mt-0.5 flex items-center gap-1.5">
-                <CalendarDays className="h-4 w-4 text-accent" /> November 23rd
+                <CalendarDays className="h-4 w-4 text-accent" /> {ACCELERATOR.startDate}
               </span>
             </div>
             <span className="text-[10px] font-bold px-2 py-1 bg-accent text-accent-foreground rounded-md uppercase tracking-wide">
@@ -66,7 +73,7 @@ function AcceleratorPage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild variant="brand" size="lg">
               <Link to="/apply" search={{ course: "accelerator", track: "coaching" }}>
-                Apply to Cohort 1 <ArrowRight className="h-4 w-4" />
+                Apply to {ACCELERATOR.cohort} <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button asChild variant="onNavy" size="lg">
@@ -127,7 +134,7 @@ function AcceleratorPage() {
           </div>
 
           <div className="surface-card p-8">
-            <Eyebrow>Cohort 1 details</Eyebrow>
+            <Eyebrow>{ACCELERATOR.cohort} details</Eyebrow>
             <h3 className="mt-3 text-2xl text-primary">What you get</h3>
             <ul className="mt-5 space-y-3 text-sm text-foreground/85">
               {[
@@ -156,7 +163,7 @@ function AcceleratorPage() {
               <div className="flex flex-col sm:items-end">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Commences</span>
                 <span className="text-sm font-semibold text-primary mt-0.5">
-                  November 23rd
+                  {ACCELERATOR.startDate}
                 </span>
               </div>
             </div>
@@ -170,7 +177,7 @@ function AcceleratorPage() {
             </div>
             <Button asChild variant="brand" className="mt-6 w-full">
               <Link to="/apply" search={{ course: "accelerator", track: "coaching" }}>
-                Apply to Cohort 1
+                Apply to {ACCELERATOR.cohort}
               </Link>
             </Button>
           </div>

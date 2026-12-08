@@ -16,7 +16,7 @@ import { Eyebrow } from "@/components/brand/Section";
 
 const TITLE = "Apply | The VApreneurs School";
 const DESCRIPTION =
-  "Apply for a VA skill track, a Sustain Toolkit course, or the 10-day Accelerator Cohort 1 at The VApreneurs School.";
+  `Apply for a VA skill track, a Sustain Toolkit course, or the 10-day Accelerator ${ACCELERATOR.cohort} at The VApreneurs School.`;
 
 const EXPERIENCE_LEVELS = [
   "Complete beginner",
@@ -44,6 +44,8 @@ export const Route = createFileRoute("/apply")({
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ApplyPage,

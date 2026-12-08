@@ -57,7 +57,7 @@ const GROUPS: { title: string; items: QA[] }[] = [
       },
       {
         q: "When does the next cohort start?",
-        a: `The next cohort kicks off on ${ACCELERATOR.startDate}. Seats are limited.`,
+        a: `${ACCELERATOR.previousCohort.name} has completed its run. ${ACCELERATOR.cohort} starts on ${ACCELERATOR.startDate}. Seats are limited.`,
       },
       {
         q: "Is there a prerequisite?",

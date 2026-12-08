@@ -8,14 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ACCELERATOR } from "@/content/courses";
 import { Eyebrow } from "@/components/brand/Section";
 
 const TITLE = "Contact The VApreneurs School";
 const DESCRIPTION =
-  "Questions about a skill track, applying to Cohort 1, booking a Pick My Brain session or partnerships — talk to The VApreneurs School.";
+  `Questions about a skill track, applying to ${ACCELERATOR.cohort}, booking a Pick My Brain session or partnerships — talk to The VApreneurs School.`;
 
 const TOPICS = [
-  { value: "cohort-1", label: "Applying to Cohort 1" },
+  { value: "cohort-2", label: `Applying to ${ACCELERATOR.cohort}` },
   { value: "skill-track", label: "Question about a skill track" },
   { value: "pick-my-brain", label: "Pick My Brain Session (1-hour consultation)" },
   { value: "partnerships", label: "Partnerships" },
@@ -50,6 +51,8 @@ export const Route = createFileRoute("/contact")({
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ContactPage,

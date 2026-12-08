@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ACCELERATOR } from "@/content/courses";
 import { cn } from "@/lib/utils";
 
 const WAYPOINTS = [
@@ -11,7 +12,7 @@ const WAYPOINTS = [
   {
     number: 2,
     label: "Position yourself",
-    text: "10-day live Accelerator, Cohort 1.",
+    text: `10-day live Accelerator, ${ACCELERATOR.cohort}.`,
     to: "/accelerator" as const,
   },
   {

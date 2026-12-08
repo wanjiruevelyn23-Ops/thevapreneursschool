@@ -19,3 +19,5 @@
 - [x] Record ten-day Accelerator completion and send a once-only congratulations email with a feedback link.
 - [x] Add a private completion feedback form and an instructor feedback view.
 - [ ] Configure a verified sender domain, then verify progress, completion email and feedback end to end.
+
+- [x] Update public Accelerator announcements: Cohort 1 completed; Cohort 2 starts Wednesday, December 16, 2026.
