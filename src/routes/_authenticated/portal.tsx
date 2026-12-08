@@ -597,7 +597,7 @@ function ModuleView({
               module_slug: module.slug,
             });
           }
-          if (res.completed) toast.success("Quiz complete — well done!");
+          if (res.completed) toast.success(isAssessment ? "Stage complete — well done!" : "Quiz complete — well done!");
           else if (res.needs_assignment)
             toast.success("Quiz graded. Hand in the assignment to finish this lesson.");
           else toast.success("Answers submitted.");
@@ -869,11 +869,13 @@ function ModuleView({
               </p>
               <p className="mt-1 text-sm text-primary">
                 {saved.completed
-                  ? "This lesson is complete. Your grade stays saved unless you retake the quiz."
+                  ? isAssessment
+                    ? "This stage is complete. Your score stays saved unless you answer the dilemmas again."
+                    : "This lesson is complete. Your grade stays saved unless you retake the quiz."
                   : "Your grade is saved. Hand in the assignment to complete this lesson."}
               </p>
               <Button variant="outline" className="mt-4" onClick={startRetake}>
-                Retake quiz
+                {isAssessment ? "Answer again" : "Retake quiz"}
               </Button>
             </div>
           ) : module.quiz.length === 0 ? null : !result ? (
@@ -899,10 +901,16 @@ function ModuleView({
                     : pct === 100
                       ? "Excellent — full marks."
                       : pct >= 80
-                        ? "Great work — you have a strong grasp of this lesson."
+                        ? isAssessment
+                          ? "Great work — your judgement at this stage is strong."
+                          : "Great work — you have a strong grasp of this lesson."
                         : pct >= 50
-                          ? "Good effort — review the notes and retake the quiz to improve your score."
-                          : "Worth another look — go back through the lesson and notes, then retake the quiz.";
+                          ? isAssessment
+                            ? "Good effort — read the reasoning under each dilemma, then answer again to improve your score."
+                            : "Good effort — review the notes and retake the quiz to improve your score."
+                          : isAssessment
+                            ? "Worth another look — go back through the stage guide and the reasoning below, then answer again."
+                            : "Worth another look — go back through the lesson and notes, then retake the quiz.";
                 return (
                   <>
                     <p className="font-display text-lg font-semibold text-primary">
@@ -921,10 +929,12 @@ function ModuleView({
                   <p className="mt-1 text-sm text-primary">
                     {result.score === null
                       ? "Your instructor will review your results."
-                      : "Your grade is saved and this lesson is complete."}
+                      : isAssessment
+                        ? "Your score is saved and the next stage is now open."
+                        : "Your grade is saved and this lesson is complete."}
                   </p>
                   <Button variant="brand" className="mt-4" onClick={onBack}>
-                    Back to lessons
+                    {isAssessment ? "Back to stages" : "Back to lessons"}
                   </Button>
                 </>
               ) : (
@@ -941,7 +951,7 @@ function ModuleView({
                       </Button>
                     ) : null}
                     <Button variant="outline" onClick={startRetake}>
-                      Retake quiz
+                      {isAssessment ? "Answer again" : "Retake quiz"}
                     </Button>
                   </div>
                 </>

@@ -214,6 +214,7 @@ export const COURSES: Course[] = [
     waypoint: 3,
     category: "toolkit",
     format: "assessment",
+    contentLive: true,
     eyebrow: "Sustain toolkit · 8 stages",
     price: "Free",
     availability: "available",

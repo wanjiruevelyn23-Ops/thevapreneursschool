@@ -97,7 +97,13 @@ function SyllabusPage() {
                       <FileText className="h-3 w-3" /> Notes included
                     </span>
                   ) : null}
-                  {!module.lesson.length ? (
+                  {course.contentLive && !module.lesson.length ? (
+                    <span>
+                      {course.format === "assessment"
+                        ? "Dilemmas · Likely questions · Available in the portal"
+                        : "Available in the portal"}
+                    </span>
+                  ) : !module.lesson.length ? (
                     <span className="inline-flex items-center gap-1 text-muted-foreground">
                       <Lock className="h-3 w-3" /> Publishing soon
                     </span>

@@ -25,3 +25,4 @@
 
 - Public Accelerator intake labels, kickoff dates and previous-cohort status come from ACCELERATOR in the course catalog — one source prevents conflicting announcements across pages; public intake updates never change enrolled students or lesson release dates.
 - A course's `format` in the course catalog picks its student and instructor layout (e.g. "assessment": no video, stage guide, dilemmas, likely questions, readiness summary); gating stays in `module_available` for every format — why: layout differences must never become access differences. Readiness levels come from `src/lib/readiness.ts`.
+- `contentLive` in the course catalog only changes public syllabus wording once a course's content is published; it never grants access — why: the public site has no read of publish state, and access must stay in `module_available`.

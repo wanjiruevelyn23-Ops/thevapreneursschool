@@ -108,6 +108,8 @@ export type Course = {
    * dilemmas and likely questions, with a readiness summary at the end.
    */
   format?: "assessment";
+  /** Set once the course's content is published in the portal: the public syllabus stops saying "Publishing soon". Access is still decided by the database. */
+  contentLive?: boolean;
   eyebrow: string;
   tagline: string;
   description: string;
