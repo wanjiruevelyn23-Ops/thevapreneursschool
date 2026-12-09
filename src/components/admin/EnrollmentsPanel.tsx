@@ -14,7 +14,9 @@ type Row = {
   payment_status: string;
   access_status: string;
   created_at: string;
+  cohort_id: string | null;
 };
+type Cohort = { id: string; course_slug: string; name: string };
 type Profile = { id: string; email: string | null; full_name: string | null };
 
 const STATUSES = ["pending", "approved", "active", "suspended", "completed", "cancelled"];
@@ -27,6 +29,7 @@ export function EnrollmentsPanel({ prefill }: { prefill?: { email: string; cours
   const [email, setEmail] = useState("");
   const [course, setCourse] = useState(COURSES[0]?.slug ?? "");
   const [busy, setBusy] = useState(false);
+  const [cohorts, setCohorts] = useState<Cohort[]>([]);
 
   useEffect(() => {
     if (prefill) {
@@ -36,10 +39,12 @@ export function EnrollmentsPanel({ prefill }: { prefill?: { email: string; cours
   }, [prefill]);
 
   async function load() {
-    const [{ data: e }, { data: p }] = await Promise.all([
+    const [{ data: e }, { data: p }, { data: c }] = await Promise.all([
       supabase.from("enrollments").select("*").order("created_at", { ascending: false }),
       supabase.from("profiles").select("id, email, full_name"),
+      supabase.from("course_cohorts").select("id, course_slug, name").order("starts_on", { ascending: true }),
     ]);
+    setCohorts((c ?? []) as Cohort[]);
     setRows((e ?? []) as Row[]);
     setProfiles(new Map(((p ?? []) as Profile[]).map((x) => [x.id, x])));
   }
@@ -131,6 +136,7 @@ export function EnrollmentsPanel({ prefill }: { prefill?: { email: string; cours
         rows.map((row) => {
           const p = profiles.get(row.user_id);
           const title = COURSES.find((c) => c.slug === row.course_slug)?.title ?? row.course_slug;
+          const courseCohorts = cohorts.filter((c) => c.course_slug === row.course_slug);
           return (
             <article key={row.id} className="rounded-xl border border-border bg-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -171,6 +177,23 @@ export function EnrollmentsPanel({ prefill }: { prefill?: { email: string; cours
                     ))}
                   </select>
                 </label>
+                {courseCohorts.length > 0 ? (
+                  <label className="flex items-center gap-2">
+                    Cohort
+                    <select
+                      className={select}
+                      value={row.cohort_id ?? ""}
+                      onChange={(e) => void update(row.id, { cohort_id: e.target.value || null })}
+                    >
+                      {row.cohort_id ? null : <option value="">No cohort</option>}
+                      {courseCohorts.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
               </div>
             </article>
           );

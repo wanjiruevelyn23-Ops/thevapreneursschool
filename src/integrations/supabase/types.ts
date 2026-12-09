@@ -114,6 +114,36 @@ export type Database = {
           },
         ]
       }
+      cohort_module_releases: {
+        Row: {
+          cohort_id: string
+          module_slug: string
+          release_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cohort_id: string
+          module_slug: string
+          release_at: string
+          updated_at?: string
+        }
+        Update: {
+          cohort_id?: string
+          module_slug?: string
+          release_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohort_module_releases_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "course_cohorts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_messages: {
         Row: {
           created_at: string
@@ -139,6 +169,31 @@ export type Database = {
           message?: string
           name?: string
           topic?: string
+        }
+        Relationships: []
+      }
+      course_cohorts: {
+        Row: {
+          course_slug: string
+          created_at: string
+          id: string
+          name: string
+          starts_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_slug: string
+          created_at?: string
+          id?: string
+          name: string
+          starts_on: string
+        }
+        Update: {
+          course_slug?: string
+          created_at?: string
+          id?: string
+          name?: string
+          starts_on?: string
         }
         Relationships: []
       }
@@ -254,6 +309,7 @@ export type Database = {
         Row: {
           access_status: string
           application_id: string | null
+          cohort_id: string | null
           completed_at: string | null
           course_slug: string
           created_at: string
@@ -269,6 +325,7 @@ export type Database = {
         Insert: {
           access_status?: string
           application_id?: string | null
+          cohort_id?: string | null
           completed_at?: string | null
           course_slug: string
           created_at?: string
@@ -283,6 +340,7 @@ export type Database = {
         Update: {
           access_status?: string
           application_id?: string | null
+          cohort_id?: string | null
           completed_at?: string | null
           course_slug?: string
           created_at?: string
@@ -300,6 +358,13 @@ export type Database = {
             columns: ["application_id"]
             isOneToOne: false
             referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enrollments_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "course_cohorts"
             referencedColumns: ["id"]
           },
         ]
@@ -556,6 +621,10 @@ export type Database = {
       module_available: {
         Args: { _course_slug: string; _module_slug: string }
         Returns: boolean
+      }
+      module_release_for_me: {
+        Args: { _course_slug: string; _module_slug: string }
+        Returns: string
       }
       my_access: { Args: Record<PropertyKey, never>; Returns: Json }
       my_submissions: {

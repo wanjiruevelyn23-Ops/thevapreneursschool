@@ -85,6 +85,13 @@
       "when": 1796724728484,
       "tag": "0011_module_available_all_courses",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796814321716,
+      "tag": "0012_cohort_release_dates",
+      "breakpoints": true
     }
   ]
 }

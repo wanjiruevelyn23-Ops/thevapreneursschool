@@ -23,6 +23,8 @@ import {
   overrideKey,
 } from "@/lib/content-overrides";
 import { BlockEditor } from "@/components/instructor/BlockEditor";
+import { CohortDates } from "@/components/instructor/CohortDates";
+import { toLocalInput } from "@/lib/cohorts";
 import { NotesView } from "@/components/portal/NotesView";
 import { AssignmentView } from "@/components/portal/AssignmentView";
 import { ModuleDownloads } from "@/components/portal/ModuleDownloads";
@@ -73,12 +75,6 @@ type Draft = {
   quizFeedback: QuizFeedback;
 };
 
-function toLocalInput(iso: string | null | undefined) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
 
 
 const emptyNotes = (title: string): ModuleNotes => ({
@@ -112,6 +108,8 @@ function InstructorPage() {
     [course, moduleSlug],
   );
   const stored = map.get(overrideKey(courseSlug, moduleSlug));
+  /** Cohort courses open each lesson on the cohort's own date, not one shared date. */
+  const byCohort = course?.category === "cohort";
 
   // Load the selected module into the editor: stored version first, built-in as fallback.
   useEffect(() => {
@@ -203,7 +201,7 @@ function InstructorPage() {
     }
     toast.success(
       publish === true
-        ? draft.releaseAt && new Date(draft.releaseAt) > new Date()
+        ? !byCohort && draft.releaseAt && new Date(draft.releaseAt) > new Date()
           ? `Scheduled — opens ${new Date(draft.releaseAt).toLocaleString()}`
           : "Published to students"
         : publish === false
@@ -349,7 +347,9 @@ function InstructorPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             {stored
               ? stored.published
-                ? stored.release_at && new Date(stored.release_at) > new Date()
+                ? byCohort
+                  ? "Published. Each cohort gets it on its own opening date, set below."
+                  : stored.release_at && new Date(stored.release_at) > new Date()
                   ? `Scheduled — students get it on ${new Date(stored.release_at).toLocaleString()}.`
                   : "Live for students. Saved changes show to them straight away."
                 : "Draft — hidden from students until you publish."
@@ -373,17 +373,23 @@ function InstructorPage() {
                     onChange={(e) => setDraft({ ...draft, duration: e.target.value })}
                   />
                 </Field>
-                <Field label="Release date & time (optional)">
-                  <Input
-                    type="datetime-local"
-                    value={draft.releaseAt}
-                    onChange={(e) => setDraft({ ...draft, releaseAt: e.target.value })}
-                  />
-                </Field>
-                <p className="self-end pb-2 text-xs text-muted-foreground">
-                  Leave empty to open as soon as you publish. Until this time, students see the
-                  lesson as Upcoming and can't open it.
-                </p>
+                {byCohort ? (
+                  <CohortDates courseSlug={courseSlug} moduleSlug={moduleSlug} unitLabel="Day" />
+                ) : (
+                  <>
+                    <Field label="Release date & time (optional)">
+                      <Input
+                        type="datetime-local"
+                        value={draft.releaseAt}
+                        onChange={(e) => setDraft({ ...draft, releaseAt: e.target.value })}
+                      />
+                    </Field>
+                    <p className="self-end pb-2 text-xs text-muted-foreground">
+                      Leave empty to open as soon as you publish. Until this time, students see the
+                      lesson as Upcoming and can't open it.
+                    </p>
+                  </>
+                )}
                 <div className="sm:col-span-2">
                   <Field label="Short summary">
                     <Textarea
@@ -707,7 +713,7 @@ function InstructorPage() {
                     ) : (
                       <Check className="mr-1.5 h-4 w-4" />
                     )}
-                    {draft.releaseAt && new Date(draft.releaseAt) > new Date()
+                    {!byCohort && draft.releaseAt && new Date(draft.releaseAt) > new Date()
                       ? "Schedule release"
                       : "Publish to students"}
                   </Button>
