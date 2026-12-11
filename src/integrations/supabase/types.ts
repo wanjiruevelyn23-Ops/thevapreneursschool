@@ -305,6 +305,31 @@ export type Database = {
           },
         ]
       }
+      course_prices: {
+        Row: {
+          active: boolean
+          amount_kes: number
+          course_slug: string
+          track: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          amount_kes: number
+          course_slug: string
+          track?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          amount_kes?: number
+          course_slug?: string
+          track?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       enrollments: {
         Row: {
           access_status: string
@@ -479,6 +504,144 @@ export type Database = {
         }
         Relationships: []
       }
+      orders: {
+        Row: {
+          amount_kes: number
+          amount_paid: number | null
+          application_id: string | null
+          confirmation_sent_at: string | null
+          course_slug: string
+          course_title: string | null
+          created_at: string
+          email: string
+          enrollment_state: string
+          id: string
+          mpesa_receipt: string | null
+          name: string
+          paid_at: string | null
+          phone: string | null
+          reference: string
+          status: string
+          track: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kes: number
+          amount_paid?: number | null
+          application_id?: string | null
+          confirmation_sent_at?: string | null
+          course_slug: string
+          course_title?: string | null
+          created_at?: string
+          email: string
+          enrollment_state?: string
+          id?: string
+          mpesa_receipt?: string | null
+          name: string
+          paid_at?: string | null
+          phone?: string | null
+          reference?: string
+          status?: string
+          track?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount_kes?: number
+          amount_paid?: number | null
+          application_id?: string | null
+          confirmation_sent_at?: string | null
+          course_slug?: string
+          course_title?: string | null
+          created_at?: string
+          email?: string
+          enrollment_state?: string
+          id?: string
+          mpesa_receipt?: string | null
+          name?: string
+          paid_at?: string | null
+          phone?: string | null
+          reference?: string
+          status?: string
+          track?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount: number
+          amount_paid: number | null
+          callback_token: string
+          checkout_request_id: string | null
+          created_at: string
+          id: string
+          last_checked_at: string | null
+          merchant_request_id: string | null
+          mpesa_receipt: string | null
+          order_id: string
+          phone: string
+          result_code: string | null
+          result_desc: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          amount_paid?: number | null
+          callback_token?: string
+          checkout_request_id?: string | null
+          created_at?: string
+          id?: string
+          last_checked_at?: string | null
+          merchant_request_id?: string | null
+          mpesa_receipt?: string | null
+          order_id: string
+          phone: string
+          result_code?: string | null
+          result_desc?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          amount_paid?: number | null
+          callback_token?: string
+          checkout_request_id?: string | null
+          created_at?: string
+          id?: string
+          last_checked_at?: string | null
+          merchant_request_id?: string | null
+          mpesa_receipt?: string | null
+          order_id?: string
+          phone?: string
+          result_code?: string | null
+          result_desc?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           account_status: string
@@ -599,6 +762,8 @@ export type Database = {
           roles: Json
         }[]
       }
+      claim_paid_orders: { Args: Record<PropertyKey, never>; Returns: number }
+      fulfil_order: { Args: { _order_id: string }; Returns: string }
       has_active_enrollment: {
         Args: { _course_slug: string; _user_id: string }
         Returns: boolean
@@ -640,6 +805,10 @@ export type Database = {
           status: string
           submitted_at: string
         }[]
+      }
+      record_payment_success: {
+        Args: { _amount: number; _payment_id: string; _receipt: string }
+        Returns: Json
       }
       student_modules: {
         Args: Record<PropertyKey, never>

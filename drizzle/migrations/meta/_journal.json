@@ -92,6 +92,13 @@
       "when": 1796814321716,
       "tag": "0012_cohort_release_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797011473026,
+      "tag": "0013_mpesa_checkout_orders",
+      "breakpoints": true
     }
   ]
 }
