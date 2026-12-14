@@ -23,3 +23,10 @@
 - [x] Update public Accelerator announcements: Cohort 1 completed; Cohort 2 starts Wednesday, December 16, 2026.
 
 - [x] Rebuild Dilemma Assessment by VA-journey stage: no video, instantly marked dilemmas with reasoning, likely-questions section per stage. Readiness summary at the end showing strong and weak stages.
+
+## M-Pesa checkout
+- [ ] Finish existing Apply → order → checkout → verified payment → existing portal enrolment flow.
+- [ ] Configure Buy Goods Till 1777518 with business shortcode 1307208 and production Daraja connection.
+- [ ] Charge coaching the same as self-taught; keep Accelerator aligned with the advertised KES 3,999 price.
+- [ ] Add private Payments monitoring and verified-payment emails using the existing Resend connection.
+- [ ] Verify failures, retries, callback integrity, duplicate fulfilment, and desktop/mobile checkout; live test requires secure credentials and approval.

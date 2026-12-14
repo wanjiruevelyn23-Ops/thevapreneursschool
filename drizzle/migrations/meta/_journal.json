@@ -99,6 +99,13 @@
       "when": 1797011473026,
       "tag": "0013_mpesa_checkout_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797236453445,
+      "tag": "0014_secure_checkout_capabilities",
+      "breakpoints": true
     }
   ]
 }

@@ -509,6 +509,7 @@ export type Database = {
           amount_kes: number
           amount_paid: number | null
           application_id: string | null
+          checkout_token: string
           confirmation_sent_at: string | null
           course_slug: string
           course_title: string | null
@@ -531,6 +532,7 @@ export type Database = {
           amount_kes: number
           amount_paid?: number | null
           application_id?: string | null
+          checkout_token?: string
           confirmation_sent_at?: string | null
           course_slug: string
           course_title?: string | null
@@ -552,6 +554,7 @@ export type Database = {
           amount_kes?: number
           amount_paid?: number | null
           application_id?: string | null
+          checkout_token?: string
           confirmation_sent_at?: string | null
           course_slug?: string
           course_title?: string | null
@@ -763,6 +766,10 @@ export type Database = {
         }[]
       }
       claim_paid_orders: { Args: Record<PropertyKey, never>; Returns: number }
+      create_application_checkout: {
+        Args: { _application_id: string; _details: Json; _token: string }
+        Returns: string
+      }
       fulfil_order: { Args: { _order_id: string }; Returns: string }
       has_active_enrollment: {
         Args: { _course_slug: string; _user_id: string }

@@ -1,11 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
-import { notifyApplication } from "@/lib/notify.functions";
+import { useRef, useState } from "react";
+import { submitApplicationCheckout } from "@/lib/checkout.functions";
 import { z } from "zod";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { COURSES, getCourse, ACCELERATOR } from "@/content/courses";
 import type { TrackKey } from "@/content/types";
 import { Button } from "@/components/ui/button";
@@ -54,7 +53,8 @@ export const Route = createFileRoute("/apply")({
 function ApplyPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
-  const sendNotification = useServerFn(notifyApplication);
+  const submitCheckout = useServerFn(submitApplicationCheckout);
+  const submissionKey = useRef<{ applicationId: string; token: string } | null>(null);
 
   const courseSlug = search.course ?? "";
   const isAccelerator = courseSlug === ACCELERATOR.slug;
@@ -91,62 +91,22 @@ function ApplyPage() {
     }
     setErrors({});
     setSubmitting(true);
-    // 1. Keep saving the application to your database records safely
-    const { error } = await supabase.from("applications").insert({
-      name: parsed.data.name,
-      email: parsed.data.email,
-      phone: parsed.data.phone,
-      experience: parsed.data.experience,
-      message: parsed.data.message ?? null,
-      course_slug: courseSlug,
-      course_title: selectionTitle,
-      track: isAccelerator ? "cohort" : track,
-    });
-
-    // 2. Send application details to Formspree
-if (!error) {
-  try {
-    const formspreeResponse = await fetch("https://formspree.io/f/mnpnzgpb", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-      },
-      body: JSON.stringify({
-        Form: "School Application Form",
-        Name: parsed.data.name,
-        Email: parsed.data.email,
-        Phone: parsed.data.phone,
-        Experience: parsed.data.experience,
-        Message: parsed.data.message ?? "No additional message",
-        Applied_For: selectionTitle,
-        Track: isAccelerator ? "cohort" : track,
-      }),
-    });
-
-    if (!formspreeResponse.ok) {
-      throw new Error(`Formspree submission failed: ${formspreeResponse.status}`);
-    }
-  } catch (formspreeError) {
-    console.error("Formspree submission failed", formspreeError);
-    toast.error("We couldn't send your application. Please try again.");
-    setSubmitting(false);
-    return;
-  }
-}
-
-    // Access is granted only after an admin approves the application.
-
-
-    setSubmitting(false);
-    if (error) {
-      toast.error("We couldn't submit that. Please try again.");
-      return;
-    }
-    
-    // 🎉 IMMEDIATE USER FEEDBACK: Show the confirmation layout instantly!
-    setSubmitted(true);
-    toast.success("Application received successfully.");
+    if (!submissionKey.current) submissionKey.current = { applicationId: crypto.randomUUID(), token: crypto.randomUUID() };
+    try {
+      const result = await submitCheckout({ data: { ...parsed.data, message: parsed.data.message ?? "", course: courseSlug, track, ...submissionKey.current } });
+      // Keep the existing school notification. Its delivery never undoes a saved application.
+      try {
+        await fetch("https://formspree.io/f/mnpnzgpb", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ Form: "School Application Form", Name: parsed.data.name, Email: parsed.data.email, Phone: parsed.data.phone, Experience: parsed.data.experience, Message: parsed.data.message ?? "No additional message", Applied_For: selectionTitle, Track: isAccelerator ? "cohort" : track, Payment: result.order ? "Pending payment" : "No checkout required" }) });
+      } catch { /* Application is already saved; never ask the applicant to submit again. */ }
+      if (result.order) {
+        await navigate({ to: "/checkout", search: { order: result.order, token: result.token } });
+      } else {
+        setSubmitted(true);
+        toast.success("Application received successfully.");
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "We couldn't submit that. Please try again.");
+    } finally { setSubmitting(false); }
   }
 
   if (submitted) {
