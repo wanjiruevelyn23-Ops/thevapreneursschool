@@ -42,7 +42,7 @@ export function SiteHeader() {
             <Link to="/portal">Student portal</Link>
           </Button>
           <Button asChild size="sm" variant="brand">
-  <Link to="/waiting-list">Join Waiting List</Link>
+  <Link to="/courses">Enroll</Link>
 </Button>
         </div>
 
@@ -80,8 +80,8 @@ export function SiteHeader() {
             </Link>
           </nav>
           <Button asChild variant="brand" className="mt-3 w-full">
-  <Link to="/waiting-list" onClick={() => setOpen(false)}>
-    Join Waiting List
+  <Link to="/courses" onClick={() => setOpen(false)}>
+    Enroll
   </Link>
 </Button>
         </div>

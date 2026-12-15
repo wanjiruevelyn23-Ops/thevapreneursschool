@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
 import { submitApplicationCheckout } from "@/lib/checkout.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
@@ -92,20 +93,43 @@ function ApplyPage() {
     setErrors({});
     setSubmitting(true);
     if (!submissionKey.current) submissionKey.current = { applicationId: crypto.randomUUID(), token: crypto.randomUUID() };
+    const key = submissionKey.current;
+    const selectedTrack = isAccelerator ? "cohort" : track;
     try {
-      const result = await submitCheckout({ data: { ...parsed.data, message: parsed.data.message ?? "", course: courseSlug, track, ...submissionKey.current } });
+      let order: string | null = null;
+      try {
+        const result = await submitCheckout({ data: { ...parsed.data, message: parsed.data.message ?? "", course: courseSlug, track, ...key } });
+        order = result.order ?? null;
+      } catch (checkoutError) {
+        // The payment step is unavailable: still save the application so the applicant is never blocked.
+        console.error("Checkout unavailable, saving the application directly", checkoutError);
+        const { error } = await supabase.from("applications").insert({
+          id: key.applicationId,
+          name: parsed.data.name,
+          email: parsed.data.email,
+          phone: parsed.data.phone,
+          experience: parsed.data.experience,
+          message: parsed.data.message ?? null,
+          course_slug: courseSlug,
+          course_title: selectionTitle,
+          track: selectedTrack,
+        });
+        // 23505: this same application was already saved by an earlier attempt.
+        if (error && error.code !== "23505") throw new Error("We couldn't submit that. Please try again.");
+      }
       // Keep the existing school notification. Its delivery never undoes a saved application.
       try {
-        await fetch("https://formspree.io/f/mnpnzgpb", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ Form: "School Application Form", Name: parsed.data.name, Email: parsed.data.email, Phone: parsed.data.phone, Experience: parsed.data.experience, Message: parsed.data.message ?? "No additional message", Applied_For: selectionTitle, Track: isAccelerator ? "cohort" : track, Payment: result.order ? "Pending payment" : "No checkout required" }) });
+        await fetch("https://formspree.io/f/mnpnzgpb", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ Form: "School Application Form", Name: parsed.data.name, Email: parsed.data.email, Phone: parsed.data.phone, Experience: parsed.data.experience, Message: parsed.data.message ?? "No additional message", Applied_For: selectionTitle, Track: selectedTrack, Payment: order ? "Pending payment" : "Not started online — follow up" }) });
       } catch { /* Application is already saved; never ask the applicant to submit again. */ }
-      if (result.order) {
-        await navigate({ to: "/checkout", search: { order: result.order, token: result.token } });
+      if (order) {
+        await navigate({ to: "/checkout", search: { order, token: key.token } });
       } else {
         setSubmitted(true);
         toast.success("Application received successfully.");
       }
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "We couldn't submit that. Please try again.");
+    } catch {
+      // Never show technical details to an applicant.
+      toast.error("We couldn't submit that. Please try again, or contact us on WhatsApp.");
     } finally { setSubmitting(false); }
   }
 

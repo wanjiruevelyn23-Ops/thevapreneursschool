@@ -80,7 +80,7 @@ export function CourseCard({ course }: { course: Course }) {
                 : "bg-accent/10 text-accent-deep"
             }`}
           >
-            {available ? "Available now" : "Waiting list open"}
+            {available ? "Available now" : "Enrolment open"}
           </span>
         </div>
       </div>
@@ -107,10 +107,10 @@ export function CourseCard({ course }: { course: Course }) {
         ) : (
           <Button asChild variant="brand" size="sm">
             <Link
-              to="/waiting-list"
-              search={{ course: course.slug }}
+              to="/apply"
+              search={{ course: course.slug, track: "self" }}
             >
-              Join Waiting List
+              Enroll
             </Link>
           </Button>
         )}
